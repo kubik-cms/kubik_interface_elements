@@ -1,11 +1,22 @@
 ## [Unreleased]
 
+## [0.2.15] - 2026-11-30
+
+### Added
+
+- Ordered record list Formtastic input (`as: :kubik_ordered_record_list`), Ruby helpers, admin partial/SCSS, and `kubik-ordered-record-list` Stimulus controller.
+- Generator `kubik:interface_elements:ordered_record_list`.
+
+### Package
+
+- Bump `@kubik-cms/interface_elements` to **0.1.19** (`npm run build` in `package/`, then `bin/kubik-gems sync --link-js` in host apps).
+
+## [0.2.14] - 2026-11-06
+
 ### Added
 
 - Dart Sass `admin_sass_entry` (no CSS `@import` of `components/index.css`).
 - Active Admin head prepend on `to_prepare` so Material Symbols load even when Active Admin is already loaded.
-
-## [0.2.14] - 2026-11-06
 
 ### Package
 

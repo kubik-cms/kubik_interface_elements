@@ -44,7 +44,7 @@ class modal_controller_default extends Controller {
     document.removeEventListener("turbo:load", this.onTurboLoad);
   }
   get modalTemplate() {
-    return this.modalTemplateTarget.innerHTML;
+    return this._modalMarkup();
   }
   selectModal(e) {
     const target = e.currentTarget;
@@ -123,9 +123,23 @@ class modal_controller_default extends Controller {
     this.modalReturnControllerValue = "";
     this.modalReturnPayloadValue = {};
   }
+  _ensureModalTemplateInHead() {
+    if (!document.getElementById("kubik-modal-template")) {
+      document.head.insertAdjacentHTML("beforeend", modalTemplateHtml(DEFAULT_MODAL_FRAME_ID));
+    }
+  }
+  _modalMarkup() {
+    var _a;
+    this._ensureModalTemplateInHead();
+    const template = document.getElementById("kubik-modal-template");
+    return (_a = template == null ? void 0 : template.innerHTML) != null ? _a : "";
+  }
   _renderDOMElements() {
     if (!document.getElementById("kubik-modal")) {
-      document.body.insertAdjacentHTML("beforeend", this.modalTemplate);
+      const markup = this._modalMarkup();
+      if (markup) {
+        document.body.insertAdjacentHTML("beforeend", markup);
+      }
     }
   }
 }
@@ -144,6 +158,22 @@ modal_controller_default.values = {
   modalReturnController: { type: String, default: "" }
 };
 const OFFCANVAS_FRAME_ID = "kubik_offcanvas_frame";
+const OFFCANVAS_TEMPLATE_HTML = `<template id='kubik-offcanvas-template' data-kubik-offcanvas-target='offcanvasTemplate'>
+        <div id='kubik-offcanvas' class='kubik-offcanvas' data-kubik-offcanvas-target='offcanvasContainer' aria-hidden='true'>
+          <div class='kubik-offcanvas-backdrop' data-action='click->kubik-offcanvas#closeOffcanvas'></div>
+          <div class='kubik-offcanvas-panel kubik-offcanvas-panel--end' data-kubik-offcanvas-target='offcanvasPanel' role='dialog' aria-modal='true'>
+            <div class='kubik-offcanvas-header'>
+              <div data-kubik-offcanvas-target='offcanvasHeader' class='kubik-offcanvas-title'></div>
+              <button type='button' class='kubik-offcanvas-close' aria-label='Close' data-action='click->kubik-offcanvas#closeOffcanvas'>
+                <span class='material-symbols-outlined material-icon'>close</span>
+              </button>
+            </div>
+            <div class='kubik-offcanvas-body'>
+              <turbo-frame id='${OFFCANVAS_FRAME_ID}' class='kubik-offcanvas-content' data-kubik-offcanvas-target='offcanvasFrame'></turbo-frame>
+            </div>
+          </div>
+        </div>
+      </template>`;
 class offcanvas_controller_default extends Controller {
   constructor() {
     super(...arguments);
@@ -165,25 +195,7 @@ class offcanvas_controller_default extends Controller {
     };
   }
   initialize() {
-    document.head.insertAdjacentHTML(
-      "beforeend",
-      `<template id='kubik-offcanvas-template' data-kubik-offcanvas-target='offcanvasTemplate'>
-        <div id='kubik-offcanvas' class='kubik-offcanvas' data-kubik-offcanvas-target='offcanvasContainer' aria-hidden='true'>
-          <div class='kubik-offcanvas-backdrop' data-action='click->kubik-offcanvas#closeOffcanvas'></div>
-          <div class='kubik-offcanvas-panel kubik-offcanvas-panel--end' data-kubik-offcanvas-target='offcanvasPanel' role='dialog' aria-modal='true'>
-            <div class='kubik-offcanvas-header'>
-              <div data-kubik-offcanvas-target='offcanvasHeader' class='kubik-offcanvas-title'></div>
-              <button type='button' class='kubik-offcanvas-close' aria-label='Close' data-action='click->kubik-offcanvas#closeOffcanvas'>
-                <span class='material-symbols-outlined material-icon'>close</span>
-              </button>
-            </div>
-            <div class='kubik-offcanvas-body'>
-              <turbo-frame id='${OFFCANVAS_FRAME_ID}' class='kubik-offcanvas-content' data-kubik-offcanvas-target='offcanvasFrame'></turbo-frame>
-            </div>
-          </div>
-        </div>
-      </template>`
-    );
+    this._ensureOffcanvasTemplateInHead();
   }
   connect() {
     this._renderDOMElements();
@@ -201,7 +213,7 @@ class offcanvas_controller_default extends Controller {
     }
   }
   get offcanvasTemplate() {
-    return this.offcanvasTemplateTarget.innerHTML;
+    return this._offcanvasMarkup();
   }
   offcanvasStatusValueChanged() {
     if (!this.hasOffcanvasContainerTarget)
@@ -286,9 +298,23 @@ class offcanvas_controller_default extends Controller {
     this.offcanvasFrameTarget.removeAttribute("src");
     this.offcanvasFrameTarget.innerHTML = "";
   }
+  _ensureOffcanvasTemplateInHead() {
+    if (!document.getElementById("kubik-offcanvas-template")) {
+      document.head.insertAdjacentHTML("beforeend", OFFCANVAS_TEMPLATE_HTML);
+    }
+  }
+  _offcanvasMarkup() {
+    var _a;
+    this._ensureOffcanvasTemplateInHead();
+    const template = document.getElementById("kubik-offcanvas-template");
+    return (_a = template == null ? void 0 : template.innerHTML) != null ? _a : "";
+  }
   _renderDOMElements() {
     if (!document.getElementById("kubik-offcanvas")) {
-      document.body.insertAdjacentHTML("beforeend", this.offcanvasTemplate);
+      const markup = this._offcanvasMarkup();
+      if (markup) {
+        document.body.insertAdjacentHTML("beforeend", markup);
+      }
     }
   }
 }
@@ -839,9 +865,12 @@ class tabbed_panels_controller_default extends Controller {
     this.paneTargets.forEach((el) => {
       el.classList.toggle("is-active", el.dataset.panelId === panelId);
     });
+    this.actionTargets.forEach((el) => {
+      el.classList.toggle("is-active", el.dataset.panelId === panelId);
+    });
   }
 }
-tabbed_panels_controller_default.targets = ["tab", "pane"];
+tabbed_panels_controller_default.targets = ["tab", "pane", "action"];
 /*!
  * @kurkle/color v0.3.4
  * https://github.com/kurkle/color#readme
@@ -15363,6 +15392,256 @@ chart_controller_default.values = {
   config: Object
 };
 chart_controller_default.targets = ["canvas", "legend"];
+class OrderedRecordListController extends Controller {
+  constructor() {
+    super(...arguments);
+    this.fetchAbort = null;
+    this.debounceTimer = null;
+    this.draggingRow = null;
+  }
+  connect() {
+    this.selectedIds = new Set(this.itemsValue.map((item) => String(item.id)));
+    this.renderRows();
+    this.onDocMouseUp = this.handleDocMouseUp.bind(this);
+    document.addEventListener("mouseup", this.onDocMouseUp);
+  }
+  disconnect() {
+    document.removeEventListener("mouseup", this.onDocMouseUp);
+    this.clearDebounce();
+    this.abortFetch();
+  }
+  onSearchInput() {
+    this.clearDebounce();
+    this.debounceTimer = window.setTimeout(() => this.refreshResults(), 200);
+  }
+  onSearchFocus() {
+    if (this.searchInputTarget.value.trim().length >= 1) {
+      this.refreshResults();
+    }
+  }
+  onSearchBlur() {
+    window.setTimeout(() => {
+      if (!this.element.contains(document.activeElement)) {
+        this.closeResults();
+      }
+    }, 150);
+  }
+  onSearchKeydown(event) {
+    if (event.key === "Escape") {
+      this.closeResults();
+    }
+  }
+  refreshResults() {
+    const query = this.searchInputTarget.value.trim();
+    if (query.length < 1) {
+      this.closeResults();
+      return;
+    }
+    this.abortFetch();
+    this.fetchAbort = new AbortController();
+    const url = new URL(this.searchUrlValue, window.location.origin);
+    url.searchParams.set("q", query);
+    fetch(url.toString(), { headers: { Accept: "application/json" }, signal: this.fetchAbort.signal }).then((response) => response.json()).then((payload) => {
+      const rows = (Array.isArray(payload) ? payload : []).map((entry) => this.normalizeSearchEntry(entry)).filter((entry) => entry != null && !this.selectedIds.has(String(entry.id)));
+      this.renderResults(rows);
+    }).catch(() => this.renderResults([]));
+  }
+  normalizeSearchEntry(entry) {
+    var _a, _b, _c;
+    if (!entry || typeof entry !== "object")
+      return null;
+    const record = entry;
+    const returnObject = record.return_object;
+    const id = (_a = record.id) != null ? _a : returnObject == null ? void 0 : returnObject.id;
+    if (id == null)
+      return null;
+    const pick = returnObject || record;
+    const statusInfo = pick.status_info;
+    const published = (_c = (_b = statusInfo == null ? void 0 : statusInfo.published) != null ? _b : pick.published) != null ? _c : true;
+    return {
+      id,
+      display_name: String(pick.display_name || pick.label || `Record #${id}`),
+      thumb: pick.thumb,
+      additional_info: pick.additional_info,
+      published: Boolean(published)
+    };
+  }
+  renderResults(options) {
+    this.resultsTarget.innerHTML = "";
+    if (options.length === 0) {
+      const empty = document.createElement("li");
+      empty.className = "kubik-interface-ordered-record-list__empty";
+      empty.setAttribute("role", "presentation");
+      empty.textContent = "No matches \u2014 try another name, or every result is already in the list.";
+      this.resultsTarget.appendChild(empty);
+      this.openResults();
+      return;
+    }
+    options.forEach((option) => {
+      const item = document.createElement("li");
+      item.className = "kubik-interface-typeahead__option kubik-interface-ordered-record-list__result";
+      item.setAttribute("role", "option");
+      item.textContent = option.display_name;
+      item.addEventListener("mousedown", (event) => {
+        event.preventDefault();
+        this.addItem(option);
+        this.searchInputTarget.value = "";
+        this.closeResults();
+      });
+      this.resultsTarget.appendChild(item);
+    });
+    this.openResults();
+  }
+  openResults() {
+    this.resultsTarget.hidden = false;
+    if (this.hasAddTarget) {
+      this.addTarget.classList.add("kubik-interface-typeahead--open");
+    }
+  }
+  closeResults() {
+    this.resultsTarget.innerHTML = "";
+    this.resultsTarget.hidden = true;
+    if (this.hasAddTarget) {
+      this.addTarget.classList.remove("kubik-interface-typeahead--open");
+    }
+  }
+  addItem(item) {
+    this.itemsValue = [...this.itemsValue, item];
+    this.selectedIds.add(String(item.id));
+    this.renderRows();
+    this.syncHiddenFields();
+  }
+  removeRow(event) {
+    const currentTarget = event.currentTarget;
+    const row = currentTarget.closest('[data-kubik-ordered-record-list-target="row"]');
+    if (!row)
+      return;
+    const id = row.dataset.recordId;
+    if (!id)
+      return;
+    this.itemsValue = this.itemsValue.filter((item) => String(item.id) !== id);
+    this.selectedIds.delete(id);
+    this.renderRows();
+    this.syncHiddenFields();
+  }
+  renderRows() {
+    this.listTarget.innerHTML = "";
+    const template = this.rowTemplateTarget.content;
+    this.itemsValue.forEach((item) => {
+      var _a;
+      const row = (_a = template.firstElementChild) == null ? void 0 : _a.cloneNode(true);
+      if (!row)
+        return;
+      row.dataset.recordId = String(item.id);
+      if (this.dimUnpublishedValue && item.published === false) {
+        row.classList.add("kubik-interface-ordered-record-list__row--unpublished");
+      }
+      const nameEl = row.querySelector('[data-role="name"]');
+      if (nameEl)
+        nameEl.textContent = item.display_name;
+      const meta = row.querySelector('[data-role="meta"]');
+      if (meta) {
+        if (item.additional_info) {
+          meta.textContent = item.additional_info;
+        } else {
+          meta.remove();
+        }
+      }
+      const visual = row.querySelector('[data-role="visual"]');
+      if (visual)
+        visual.innerHTML = this.visualMarkup(item);
+      row.addEventListener("dragstart", (e) => this.onDragStart(e, row));
+      row.addEventListener("dragover", (e) => this.onDragOver(e, row));
+      row.addEventListener("drop", (e) => this.onDrop(e));
+      row.addEventListener("dragend", () => row.classList.remove("kubik-interface-ordered-record-list__row--dragging"));
+      this.listTarget.appendChild(row);
+    });
+  }
+  visualMarkup(item) {
+    if (this.previewValue === "thumb" && item.thumb) {
+      return `<img src="${this.escapeAttr(item.thumb)}" alt="" class="kubik-interface-ordered-record-list__thumb" />`;
+    }
+    return `<span class="material-symbols-outlined kubik-interface-ordered-record-list__icon" aria-hidden="true">place</span>`;
+  }
+  escapeAttr(value) {
+    return String(value).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  }
+  syncHiddenFields() {
+    const fieldName = this.hiddenContainerTarget.dataset.fieldName;
+    if (!fieldName)
+      return;
+    this.hiddenContainerTarget.innerHTML = "";
+    this.itemsValue.forEach((item) => {
+      const input = document.createElement("input");
+      input.type = "hidden";
+      input.name = `${fieldName}[]`;
+      input.value = String(item.id);
+      this.hiddenContainerTarget.appendChild(input);
+    });
+  }
+  onDragStart(event, row) {
+    this.draggingRow = row;
+    row.classList.add("kubik-interface-ordered-record-list__row--dragging");
+    if (event.dataTransfer) {
+      event.dataTransfer.effectAllowed = "move";
+      event.dataTransfer.setData("text/plain", row.dataset.recordId || "");
+    }
+  }
+  onDragOver(event, row) {
+    if (!this.draggingRow || this.draggingRow === row)
+      return;
+    event.preventDefault();
+    const rect = row.getBoundingClientRect();
+    const before = event.clientY < rect.top + rect.height / 2;
+    this.listTarget.insertBefore(this.draggingRow, before ? row : row.nextSibling);
+  }
+  onDrop(event) {
+    event.preventDefault();
+    this.persistOrderFromDom();
+  }
+  handleDocMouseUp() {
+    if (this.draggingRow) {
+      this.persistOrderFromDom();
+      this.draggingRow = null;
+    }
+  }
+  persistOrderFromDom() {
+    const order = Array.from(this.listTarget.querySelectorAll("[data-record-id]")).map(
+      (row) => row.dataset.recordId
+    );
+    const byId = {};
+    this.itemsValue.forEach((item) => {
+      byId[String(item.id)] = item;
+    });
+    this.itemsValue = order.map((id) => id ? byId[id] : void 0).filter(Boolean);
+    this.syncHiddenFields();
+  }
+  onDragHandle(event) {
+    const currentTarget = event.currentTarget;
+    const row = currentTarget.closest('[data-kubik-ordered-record-list-target="row"]');
+    if (row)
+      row.draggable = true;
+  }
+  clearDebounce() {
+    if (this.debounceTimer) {
+      clearTimeout(this.debounceTimer);
+      this.debounceTimer = null;
+    }
+  }
+  abortFetch() {
+    if (this.fetchAbort) {
+      this.fetchAbort.abort();
+      this.fetchAbort = null;
+    }
+  }
+}
+OrderedRecordListController.targets = ["list", "hiddenContainer", "searchInput", "results", "rowTemplate", "row", "add"];
+OrderedRecordListController.values = {
+  items: { type: Array, default: [] },
+  searchUrl: String,
+  preview: { type: String, default: "thumb" },
+  dimUnpublished: { type: Boolean, default: true }
+};
 const KUBIK_INTERFACE_STIMULUS_MANIFEST = [
   "kubik-modal",
   "kubik-offcanvas",
@@ -15371,7 +15650,8 @@ const KUBIK_INTERFACE_STIMULUS_MANIFEST = [
   "kubik-debounced-form-submit",
   "kubik-filter-tags-section",
   "kubik-interface-tabbed",
-  "kubik-chart"
+  "kubik-chart",
+  "kubik-ordered-record-list"
 ];
 function registerKubikInterfaceStimulusControllers(application) {
   application.register("kubik-modal", modal_controller_default);
@@ -15382,6 +15662,7 @@ function registerKubikInterfaceStimulusControllers(application) {
   application.register("kubik-filter-tags-section", filter_tags_section_controller_default);
   application.register("kubik-interface-tabbed", tabbed_panels_controller_default);
   application.register("kubik-chart", chart_controller_default);
+  application.register("kubik-ordered-record-list", OrderedRecordListController);
 }
 const registerInterfaceElementControllers = function() {
   const existing = document.documentElement.getAttribute("data-controller") || "";
