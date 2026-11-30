@@ -12,6 +12,7 @@ require_relative "kubik_interface_elements/filters_helper"
 require_relative "kubik_interface_elements/social_share_preview_renderer"
 require_relative "kubik_interface_elements/social_share_preview_helper"
 require_relative "kubik_interface_elements/charts_helper"
+require_relative "kubik/ordered_record_list_items"
 
 module KubikInterfaceElements
   module Rails

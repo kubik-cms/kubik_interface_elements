@@ -8,6 +8,7 @@ import DebouncedFormSubmitController from './controllers/debounced_form_submit_c
 import FilterTagsSectionController from './controllers/filter_tags_section_controller'
 import TabbedPanelsController from './controllers/tabbed_panels_controller'
 import ChartController from './controllers/chart_controller'
+import OrderedRecordListController from './controllers/ordered_record_list_controller'
 
 /** Stimulus identifiers registered by registerKubikInterfaceStimulusControllers */
 export const KUBIK_INTERFACE_STIMULUS_MANIFEST = [
@@ -18,7 +19,8 @@ export const KUBIK_INTERFACE_STIMULUS_MANIFEST = [
   'kubik-debounced-form-submit',
   'kubik-filter-tags-section',
   'kubik-interface-tabbed',
-  'kubik-chart'
+  'kubik-chart',
+  'kubik-ordered-record-list',
 ] as const
 
 export function registerKubikInterfaceStimulusControllers(application: Application): void {
@@ -30,4 +32,5 @@ export function registerKubikInterfaceStimulusControllers(application: Applicati
   application.register('kubik-filter-tags-section', FilterTagsSectionController)
   application.register('kubik-interface-tabbed', TabbedPanelsController)
   application.register('kubik-chart', ChartController)
+  application.register('kubik-ordered-record-list', OrderedRecordListController)
 }
