@@ -1,5 +1,11 @@
 ## [Unreleased]
 
+## [0.2.16] - 2026-11-30
+
+### Fixed
+
+- Simple Form `KubikTagsInput` no longer lives under `app/inputs` (Zeitwerk eager load expected the constant even when `simple_form` is absent). Load it via `ActiveSupport.on_load(:simple_form)` from `lib/` instead.
+
 ## [0.2.15] - 2026-11-30
 
 ### Added

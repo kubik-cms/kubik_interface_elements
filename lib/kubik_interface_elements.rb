@@ -71,6 +71,12 @@ module KubikInterfaceElements
           include KubikInterfaceElements::ChartsHelper
         end
       end
+
+      initializer :kubik_interface_elements_simple_form_tags_input do
+        ActiveSupport.on_load(:simple_form) do
+          require "kubik_interface_elements/inputs/kubik_tags_input"
+        end
+      end
     end
   end
 end
